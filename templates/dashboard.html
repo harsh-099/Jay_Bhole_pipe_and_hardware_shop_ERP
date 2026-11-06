@@ -124,7 +124,7 @@ Dashboard
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Total Sales</h6>
-                    <h3 class="text-success">₹{{ total_sales }}</h3>
+                    <h3 class="text-success">₹{{ total_sales|floatformat:2 }}</h3>
                 </div>
             </div>
         </div>
@@ -170,7 +170,7 @@ Dashboard
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Profit</h6>
-                    <h3 class="text-success">₹{{ profit }}</h3>
+                    <h3 class="text-success">₹{{ profit|floatformat:2 }}</h3>
                 </div>
             </div>
         </div>
@@ -261,7 +261,7 @@ Dashboard
 
                         <h3 class="text-warning">
 
-                            {{ total_purchases }}
+                            {{ total_purchases | floatformat:2 }}
 
                         </h3>
 
@@ -380,7 +380,7 @@ Dashboard
                         <h6>Total Expense</h6>
 
                         <h3 class="text-danger">
-                            ₹{{ total_expense }}
+                            ₹{{ total_expense|floatformat:2 }}
                         </h3>
 
                     </div>
@@ -403,7 +403,7 @@ Dashboard
                         <h6>Pending Udhari</h6>
 
                         <h3 class="text-danger">
-                            ₹{{ total_udhari }}
+                            ₹{{ total_udhari |floatformat:2 }}
                         </h3>
 
                     </div>
@@ -538,7 +538,7 @@ Dashboard
 
                             <br>
 
-                            ₹ {{ pending_udhari }}
+                            ₹ {{ pending_udhari|floatformat:2 }}
 
                         </div>
 
@@ -552,7 +552,7 @@ Dashboard
 
                             <br>
 
-                            ₹ {{ today_sales }}
+                            ₹ {{ today_sales|floatformat:2 }}
 
                         </div>
 
@@ -566,7 +566,7 @@ Dashboard
 
                             <br>
 
-                            ₹ {{ today_expenses }}
+                            ₹ {{ today_expenses|floatformat:2 }}
 
                         </div>
 
@@ -615,7 +615,7 @@ Dashboard
 
                             <br>
 
-                            ₹ {{ today_profit }}
+                            ₹ {{ today_profit|floatformat:2 }}
 
                         </div>
 
@@ -629,7 +629,7 @@ Dashboard
 
                             <br>
 
-                            ₹ {{ month_sales }}
+                            ₹ {{ month_sales|floatformat:2 }}
 
                         </div>
 
@@ -643,7 +643,7 @@ Dashboard
 
                             <br>
 
-                            ₹ {{ month_expenses }}
+                            ₹ {{ month_expenses|floatformat:2 }}
 
                         </div>
 
