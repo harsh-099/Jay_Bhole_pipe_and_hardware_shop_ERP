@@ -1,10 +1,8 @@
+
 import json
-import subprocess
-import sys
 import tempfile
 import os
 
-from django.conf import settings
 from django.core.management import call_command
 from django.http import FileResponse
 from django.shortcuts import render, redirect
@@ -13,51 +11,71 @@ from django.contrib import messages
 from accounts.decorators import allowed_roles
 
 
+# =========================================================
+# DATABASE BACKUP
+# =========================================================
+
 @allowed_roles(["Admin"])
 def backup_database(request):
 
+    temp_file = None
+
     try:
-        temp_file = tempfile.NamedTemporaryFile(
-            mode="w",
-            suffix=".json",
-            encoding="utf-8",
-            delete=False
+        temp_file = tempfile.TemporaryFile(
+            mode="w+b"
         )
 
-        temp_path = temp_file.name
-        temp_file.close()
+        import io
 
-        with open(temp_path, "w", encoding="utf-8") as output:
+        output = io.TextIOWrapper(
+            temp_file,
+            encoding="utf-8"
+        )
+
+        try:
             call_command(
                 "dumpdata",
                 exclude=[
                     "contenttypes",
                     "auth.permission",
+                    "sessions",
                 ],
                 indent=2,
                 stdout=output,
             )
 
+            output.flush()
+
+        finally:
+            output.detach()
+
+        temp_file.seek(0)
+
         response = FileResponse(
-            open(temp_path, "rb"),
+            temp_file,
             as_attachment=True,
             filename="hardware_shop_backup.json",
             content_type="application/json",
         )
 
-        response["Content-Disposition"] = (
-            'attachment; filename="hardware_shop_backup.json"'
-        )
-
         return response
 
     except Exception as e:
+
+        if temp_file is not None:
+            temp_file.close()
+
         messages.error(
             request,
             f"Backup failed: {str(e)}"
         )
+
         return redirect("/")
 
+
+# =========================================================
+# DATABASE RESTORE
+# =========================================================
 
 @allowed_roles(["Admin"])
 def restore_database(request):
@@ -67,7 +85,10 @@ def restore_database(request):
         uploaded_file = request.FILES.get("backup_file")
 
         if not uploaded_file:
-            messages.error(request, "Please select a backup file.")
+            messages.error(
+                request,
+                "Please select a backup file."
+            )
             return redirect("restore_database")
 
         if not uploaded_file.name.lower().endswith(".json"):
@@ -84,17 +105,31 @@ def restore_database(request):
                 suffix=".json",
                 delete=False
             ) as temp_file:
+
                 temp_path = temp_file.name
 
                 for chunk in uploaded_file.chunks():
                     temp_file.write(chunk)
 
-            # Validate JSON before attempting restore.
-            with open(temp_path, "r", encoding="utf-8") as source:
-                json.load(source)
+            # Validate JSON backup.
+            with open(
+                temp_path,
+                "r",
+                encoding="utf-8"
+            ) as source:
 
-            # Restore records into the currently configured database.
-            call_command("loaddata", temp_path)
+                backup_data = json.load(source)
+
+                if not isinstance(backup_data, list):
+                    raise ValueError(
+                        "Invalid Django JSON backup format."
+                    )
+
+            # Restore into the configured SQLite database.
+            call_command(
+                "loaddata",
+                temp_path
+            )
 
             messages.success(
                 request,
@@ -102,15 +137,20 @@ def restore_database(request):
             )
 
         except Exception as e:
+
             messages.error(
                 request,
                 f"Restore failed: {str(e)}"
             )
 
         finally:
+
             if temp_path and os.path.exists(temp_path):
                 os.remove(temp_path)
 
         return redirect("restore_database")
 
-    return render(request, "backup/restore.html")
+    return render(
+        request,
+        "backup/restore.html"
+    )

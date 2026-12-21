@@ -1,3 +1,4 @@
+
 Django==4.2.7
 asgiref==3.11.0
 
@@ -8,6 +9,7 @@ crispy-bootstrap5==0.7
 django-extensions==3.2.3
 django-modeltranslation==0.18.11
 django-widget-tweaks==1.4.8
+django-debug-toolbar==4.2.0
 
 gunicorn==23.0.0
 whitenoise==6.11.0
@@ -32,10 +34,7 @@ pyhanko-certvalidator==0.29.0
 
 lxml==6.0.2
 
-
 cssselect2==0.8.0
 tinycss2==1.5.1
 html5lib==1.1
 webencodings==0.5.1
-
-psycopg[binary]
