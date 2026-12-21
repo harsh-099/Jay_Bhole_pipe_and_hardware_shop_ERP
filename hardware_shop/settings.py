@@ -33,13 +33,17 @@ else:
         "DJANGO_DEBUG", "True"
     ).lower() == "true"
 
-
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
+    "jaybholeshop.vercel.app",
+    "jay-bhole-pipe-and-hardware-shop-er.vercel.app",
 ]
 
-CSRF_TRUSTED_ORIGINS = []
+CSRF_TRUSTED_ORIGINS = [
+    "https://jaybholeshop.vercel.app",
+    "https://jay-bhole-pipe-and-hardware-shop-er.vercel.app",
+]
 
 for variable in (
     "VERCEL_URL",
