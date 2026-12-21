@@ -298,3 +298,10 @@ LOGIN_REDIRECT_URL = '/'
 
 LOGOUT_REDIRECT_URL = '/login/'
 INTERNAL_IPS = ["127.0.0.1"]
+
+# =========================================================
+# VERCEL SESSION CONFIGURATION
+# =========================================================
+
+if IS_VERCEL:
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"

@@ -43,32 +43,37 @@ if os.environ.get("VERCEL") == "1":
                 "DJANGO_SUPERUSER_USERNAME"
             )
 
-            password = os.environ.get(
-                "DJANGO_SUPERUSER_PASSWORD"
+            password_hash = os.environ.get(
+                "DJANGO_SUPERUSER_PASSWORD_HASH"
             )
 
             email = os.environ.get(
                 "DJANGO_SUPERUSER_EMAIL", ""
             )
 
-            if not username or not password:
+            if not username or not password_hash:
                 raise RuntimeError(
                     "Owner credentials are not configured."
                 )
 
             User = get_user_model()
 
-            if not User.objects.filter(
-                username=username
-            ).exists():
+            owner, created = User.objects.get_or_create(
+                username=username,
+                defaults={
+                    "email": email,
+                    "is_staff": True,
+                    "is_superuser": True,
+                    "is_active": True,
+                    "password": password_hash,
+                }
+            )
 
-                User.objects.create_superuser(
-                    username=username,
-                    email=email,
-                    password=password
-                )
+            if owner.password != password_hash:
+                owner.password = password_hash
+                owner.save(update_fields=["password"])
 
-                print("Owner account created successfully.")
+            print("Owner account initialized successfully.")
 
         finally:
 
