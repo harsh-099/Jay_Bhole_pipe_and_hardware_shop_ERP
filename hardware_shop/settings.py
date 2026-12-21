@@ -31,6 +31,11 @@ ALLOWED_HOSTS = ['localhost',
     'jaybholeshop-five.vercel.app',
     '.vercel.app',]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.vercel.app',
+]
+
+
 # =========================================================
 # APPLICATIONS
 # =========================================================
