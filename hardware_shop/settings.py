@@ -18,23 +18,51 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # =========================================================
 # SECURITY
 # =========================================================
+IS_VERCEL = os.environ.get("VERCEL") == "1"
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-local-development-only-key"
-)
+if IS_VERCEL:
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+    DEBUG = False
+else:
+    SECRET_KEY = os.environ.get(
+        "DJANGO_SECRET_KEY",
+        "django-insecure-local-development-only-key"
+    )
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+    DEBUG = os.environ.get(
+        "DJANGO_DEBUG", "True"
+    ).lower() == "true"
 
-ALLOWED_HOSTS = ['localhost',
-    '127.0.0.1',
-    'jaybholeshop-five.vercel.app',
-    '.vercel.app',]
 
-CSRF_TRUSTED_ORIGINS = [
-    'https://*.vercel.app',
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
 ]
 
+CSRF_TRUSTED_ORIGINS = []
+
+for variable in (
+    "VERCEL_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+):
+    hostname = os.environ.get(variable)
+
+    if hostname:
+        ALLOWED_HOSTS.append(hostname)
+        CSRF_TRUSTED_ORIGINS.append(
+            f"https://{hostname}"
+        )
+
+
+if IS_VERCEL:
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https"
+    )
+
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # =========================================================
 # APPLICATIONS
@@ -157,10 +185,22 @@ WSGI_APPLICATION = 'hardware_shop.wsgi.application'
 # =========================================================
 # Testing साठी SQLite ठेवले आहे.
 
+# =========================================================
+# DATABASE - LOCAL AND VERCEL
+# =========================================================
+
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": (
+            "/tmp/db.sqlite3"
+            if IS_VERCEL
+            else BASE_DIR / "db.sqlite3"
+        ),
+        "OPTIONS": {
+            "timeout": 20,
+        },
     }
 }
 
@@ -209,29 +249,34 @@ USE_TZ = True
 # STATIC FILES
 # =========================================================
 
-STATIC_URL = '/static/'
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
-
-    BASE_DIR / 'static',
+    BASE_DIR / "static",
 ]
 
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
-
-# WhiteNoise compressed static files
-STATICFILES_STORAGE = (
-    'whitenoise.storage.StaticFilesStorage'
-)
-
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 
 # =========================================================
 # MEDIA FILES
 # =========================================================
 
-MEDIA_URL = '/media/'
+MEDIA_URL = "/media/"
 
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = (
+    Path("/tmp/media")
+    if IS_VERCEL
+    else BASE_DIR / "media"
+)
 
 
 # =========================================================
