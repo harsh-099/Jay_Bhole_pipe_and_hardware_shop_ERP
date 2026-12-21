@@ -26,7 +26,10 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ['localhost',
+    '127.0.0.1',
+    'jaybholeshop-five.vercel.app',
+    '.vercel.app',]
 
 # =========================================================
 # APPLICATIONS
